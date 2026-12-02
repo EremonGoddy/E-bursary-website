@@ -8,76 +8,118 @@ import { faEye, faEyeSlash, faEnvelope, faLock, faCircleCheck, faCircleExclamati
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import './toastifyCustom.css';
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 const LoginPage = () => {
-const [email, setEmail] = useState('');
-const [password, setPassword] = useState('');
-const [errors, setErrors] = useState({});
-const [showPassword, setShowPassword] = useState(false);
-const [rememberMe, setRememberMe] = useState(false);
-const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errors, setErrors] = useState({});
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
 
-const handleSubmit = (e) => {
-e.preventDefault();
-const newErrors = {};
-if (!email) newErrors.email = '*Please provide an email';
-if (!password) newErrors.password = '*Please provide a password';
-if (Object.keys(newErrors).length > 0) {
-setErrors(newErrors);
-return;
-}
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (isLoading) return;
 
-axios
-.post('https://e-bursary-backend.onrender.com/api/signin', { email, password })
-.then((response) => {
-const { token, student, role, name } = response.data;
-const storage = rememberMe ? localStorage : sessionStorage;
+    const cleanEmail = email.trim();
+    const newErrors = {};
 
-storage.setItem('authToken', token);
-storage.setItem('student', JSON.stringify(student));
-storage.setItem('userName', name);
-storage.setItem('userId', student?.user_id || '');
+    if (!cleanEmail) newErrors.email = '*Please provide an email';
+    else if (!EMAIL_REGEX.test(cleanEmail)) newErrors.email = '*Please enter a valid email address';
 
-// ✅ Show success toast right after login success
-toast.success("Login successful", {
-  containerId: "loginToast",
-  icon: <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#00ff88' }} />,
-});
+    if (!password) newErrors.password = '*Please provide a password';
 
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
 
-if (role === 'Student') {
-axios
-.get(`https://e-bursary-backend.onrender.com/api/upload/status/${student?.user_id}`, {
-headers: { Authorization: token },
-})
-.then((uploadRes) => {
-const uploaded = uploadRes.data?.uploaded;
-storage.setItem('documentUploaded', uploaded ? 'true' : 'false');
-navigate('/studentdashboard');
-})
-.catch((err) => {
-console.error('Failed to fetch document status:', err);
-storage.setItem('documentUploaded', 'false');
-navigate('/studentdashboard');
-});
-} else if (role === 'Admin') {
-navigate('/admindashboard');
-} else if (role === 'Committee') {
-navigate('/committeedashboard');
-} else {
-toast.warning("Role not recognized", {
-icon: <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#fca311' }} />,
-});
-}
-})
-.catch((err) => {
-console.error('Login error:', err);
+    setIsLoading(true);
 
-toast.error("Invalid password", {
-containerId: "loginToast",
-icon: <FontAwesomeIcon icon={faCircleExclamation} style={{ color: '#ffffff' }} />,
-});
-});
-};
+    try {
+      const { data } = await axios.post(
+        'https://e-bursary-backend.onrender.com/api/signin',
+        { email: cleanEmail, password }
+      );
+
+      const { token, student, role, name } = data;
+
+      // remove any previous login first
+      sessionStorage.clear();
+      localStorage.clear();
+
+      const session = {
+        authToken: token,
+        student: JSON.stringify(student),
+        userName: name,
+        userId: student?.user_id ?? '',
+        role,
+      };
+
+      // always save to sessionStorage (your pages read this)
+      Object.entries(session).forEach(([key, value]) => {
+        sessionStorage.setItem(key, value);
+        if (rememberMe) localStorage.setItem(key, value);
+      });
+
+      if (role === 'Student' && student?.user_id) {
+        let uploaded = false;
+        try {
+          const res = await axios.get(
+            `https://e-bursary-backend.onrender.com/api/upload/status/${student.user_id}`,
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          uploaded = res.data?.uploaded === true;
+        } catch (err) {
+          console.error('Failed to fetch document status:', err);
+        }
+        sessionStorage.setItem('documentUploaded', uploaded ? 'true' : 'false');
+        if (rememberMe) localStorage.setItem('documentUploaded', uploaded ? 'true' : 'false');
+      }
+
+      const destinations = {
+        Student: '/studentdashboard',
+        Admin: '/admindashboard',
+        Committee: '/committeedashboard',
+      };
+
+      if (!destinations[role]) {
+        toast.warning('Role not recognized', {
+          containerId: 'loginToast',
+          icon: <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#fca311' }} />,
+        });
+        setIsLoading(false);
+        return;
+      }
+
+      toast.success('Login successful', {
+        containerId: 'loginToast',
+        icon: <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#00ff88' }} />,
+      });
+
+      setTimeout(() => navigate(destinations[role]), 800);
+    } catch (err) {
+      console.error('Login error:', err);
+
+      let message = 'Something went wrong. Please try again.';
+
+      if (!err.response) {
+        message = 'Cannot reach the server. Check your internet and try again. The server may be waking up.';
+      } else if (err.response.status === 404 || err.response.status === 401) {
+        // same message for both, so attackers can't tell which emails exist
+        message = 'Invalid email or password';
+      } else if (err.response.status === 400) {
+        message = err.response.data?.message || 'Please fill in all fields';
+      }
+
+      toast.error(message, {
+        containerId: 'loginToast',
+        icon: <FontAwesomeIcon icon={faCircleExclamation} style={{ color: '#ffffff' }} />,
+      });
+
+      setIsLoading(false);
+    }
+  };
 
 const togglePasswordVisibility = () => {
 setShowPassword((prevState) => !prevState);
@@ -97,13 +139,15 @@ Email
 <div className="flex items-center border border-gray-300 rounded-lg focus-within:ring-2 focus-within:ring-[#14213d] px-3">
 <FontAwesomeIcon icon={faEnvelope} className="text-[#14213d] text-lg mr-2" />
 <input
-type="email"
-id="email"
-name="email"
-className="w-full py-2 focus:outline-none"
-value={email}
-onChange={(e) => setEmail(e.target.value)}
-placeholder="Enter your email"
+  type="email"
+  id="email"
+  name="email"
+  required
+  autoComplete="email"
+  className="w-full py-2 focus:outline-none"
+  value={email}
+  onChange={(e) => setEmail(e.target.value.replace(/\s/g, ''))}
+  placeholder="Enter your email"
 />
 </div>
 {errors.email && <div className="text-red-500 mt-1">{errors.email}</div>}
@@ -117,13 +161,15 @@ Password
 <div className="flex items-center border border-gray-300 rounded-lg focus-within:ring-2 focus-within:ring-[#14213d] px-3">
 <FontAwesomeIcon icon={faLock} className="text-[#14213d] text-base  mr-2" />
 <input
-type={showPassword ? 'text' : 'password'}
-id="password"
-name="password"
-className="w-full py-2 focus:outline-none"
-value={password}
-onChange={(e) => setPassword(e.target.value)}
-placeholder="Enter your password"
+  type={showPassword ? 'text' : 'password'}
+  id="password"
+  name="password"
+  required
+  autoComplete="current-password"
+  className="w-full py-2 focus:outline-none"
+  value={password}
+  onChange={(e) => setPassword(e.target.value)}
+  placeholder="Enter your password"
 />
 <span
 className="text-lg inline-flex items-center cursor-pointer text-[#14213d] ml-2"
@@ -156,10 +202,11 @@ Forgot password?
 </div>
 
 <button
-type="submit"
-className=" w-full text-white font-bold focus:ring-2 focus:ring-indigo-600 py-2 rounded-lg bg-[#14213d] hover:bg-gray-700 cursor-pointer transition"
+  type="submit"
+  disabled={isLoading}
+  className="w-full text-white font-bold focus:ring-2 focus:ring-indigo-600 py-2 rounded-lg bg-[#14213d] hover:bg-gray-700 cursor-pointer transition disabled:opacity-60 disabled:cursor-not-allowed"
 >
-Sign in
+  {isLoading ? 'Signing in...' : 'Sign in'}
 </button>
 
 <div className="text-center mt-4">
