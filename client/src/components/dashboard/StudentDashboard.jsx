@@ -508,40 +508,24 @@ ${sidebarActive ? 'ml-[0px] md:ml-[210px]' : 'ml-0 md:ml-[50px]'}
                   </table>
                 </div>
               </>
-            ) : (
+             ) : (
               // Empty state when no student details are available
-              <div
-                className={`
-p-6 backdrop-blur-xl bg-white/80 border border-gray-300 shadow-xl rounded-2xl transition-all duration-300 transform hover:scale-[1.01]
-w-[330px]
-md:w-[500px]
-mx-auto
-mt-30
-md:mt-40
-${sidebarActive
-? 'ml-[3px] md:ml-[450px]'
-: 'ml-[3px] md:ml-[500px]'
-}
-`}
-              >
-                // Empty state when no student details are available
-  <div className="col-span-1 md:col-span-3 flex justify-center items-center min-h-[60vh] px-2">
-    <div className="w-full max-w-[500px] p-6 backdrop-blur-xl bg-white/80 border border-gray-300 shadow-xl rounded-2xl transition-all duration-300 transform hover:scale-[1.01]">
-      <div className="text-center space-y-2">
-        <h2 className="text-lg md:text-xl font-bold text-[#14213d]">
-          {userName}, your Dashboard is currently empty
-        </h2>
-        <p className="text-[#14213d]">
-          Please click on the{' '}
-          <span className="font-semibold text-[#14213d]">
-            'Apply'
-            <FontAwesomeIcon icon={faFileAlt} className="text-[#14213d]" />
-          </span>{' '}
-          icon in the sidebar to complete your information.
-        </p>
-      </div>
-    </div>
-  </div>
+              <div className="col-span-1 md:col-span-3 flex justify-center items-center min-h-[60vh] px-2">
+                <div className="w-full max-w-[500px] p-6 backdrop-blur-xl bg-white/80 border border-gray-300 shadow-xl rounded-2xl transition-all duration-300 transform hover:scale-[1.01]">
+                  <div className="text-center space-y-2">
+                    <h2 className="text-lg md:text-xl font-bold text-[#14213d]">
+                      {userName}, your Dashboard is currently empty
+                    </h2>
+                    <p className="text-[#14213d]">
+                      Please click on the{' '}
+                      <span className="font-semibold text-[#14213d]">
+                        'Apply'
+                        <FontAwesomeIcon icon={faFileAlt} className="text-[#14213d]" />
+                      </span>{' '}
+                      icon in the sidebar to complete your information.
+                    </p>
+                  </div>
+                </div>
               </div>
             )}
           </div>
