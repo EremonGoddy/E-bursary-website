@@ -233,7 +233,7 @@ const StudentDashboard = () => {
   return (
     <div className="w-full min-h-screen relative bg-gradient-to-br from-blue-50 via-white to-purple-50 p-4">
       {/* Top Bar */}
-     <div className="bg-white fixed top-0 left-0 w-full border-b-2 border-gray-300 p-3 md:p-2.5 z-50 md:pl-20 md:pr-20">
+     <div className="bg-white fixed top-0 left-0 w-full border-b-2 border-gray-400 p-3 md:p-2.5 z-50 md:pl-20 md:pr-20">
         <div className="flex justify-between items-center">
           <h1 className="text-2xl sm:text-3xl md:text-3xl font-bold text-[#14213d]">
             EBursary
