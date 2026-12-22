@@ -95,9 +95,8 @@ const StudentDashboard = () => {
       },
     })
       .then((response) => {
-      const student = formatStudent(response.data);
-setStudentDetails(student);
-setFormData(student);
+        setStudentDetails(response.data);
+        setFormData(response.data);
         setLoading(false);
       })
       .catch((error) => {
@@ -157,34 +156,19 @@ setFormData(student);
     setFormData({ ...formData, [name]: value });
   };
 
- const handleFormSubmit = (e) => {
-  e.preventDefault();
-  const token = sessionStorage.getItem('authToken');
-  if (!token) {
-    navigate('/login');
-    return;
-  }
-
-  const payload = {
-  ...formData,
-  fullname: formatName(formData.fullname),
-  subcounty: formatName(formData.subcounty),
-  ward: formatName(formData.ward),
-  village: formatName(formData.village),
-  gender: formatName(formData.gender),
-  institution: formatName(formData.institution),
-  year: formatName(formData.year),
-  admission: formatName(formData.admission),
-};
-
-  setEditFormVisible(false);
-  setLoading(true);
-
-  axios
-    .put('https://e-bursary-backend.onrender.com/api/student/update', payload, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-    // keep the rest of your .then / .catch exactly as it is
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    const token = sessionStorage.getItem('authToken');
+    if (!token) {
+      navigate('/signin');
+      return;
+    }
+    setEditFormVisible(false);
+    setLoading(true);
+    axios
+      .put('https://e-bursary-backend.onrender.com/api/student/update', formData, {
+        headers: { Authorization: token },
+      })
       .then(() => {
         axios
           .get('https://e-bursary-backend.onrender.com/api/student', {
@@ -570,38 +554,36 @@ ${sidebarActive ? 'ml-[0px] md:ml-[210px]' : 'ml-0 md:ml-[50px]'}
                 />
               </div>
 
-         <form onSubmit={handleFormSubmit}>
-  {[
-    { id: 'fullname', label: 'Full Name', type: 'text', format: true },
-    { id: 'email', label: 'Email', type: 'email' },
-    { id: 'subcounty', label: 'Sub County', type: 'text' },
-    { id: 'ward', label: 'Ward', type: 'text' },
-    { id: 'village', label: 'Village Unit', type: 'text' },
-    { id: 'birth', label: 'Date of Birth', type: 'date' },
-    { id: 'gender', label: 'Sex', type: 'text' },
-    { id: 'institution', label: 'Name of Institution', type: 'text' },
-    { id: 'year', label: 'Year', type: 'text' },
-    { id: 'admission', label: 'Admission', type: 'text' },
-  ].map(({ id, label, type, format }) => (
-    <div key={id} className="mb-3 flex items-center text-[#14213d]">
-      <label htmlFor={id} className="block font-bold w-[110px]">
-        {label}:
-      </label>
-      <input
-        type={type}
-        id={id}
-        name={id}
-        value={formData[id] || ''}
-        onChange={handleInputChange}
-        onBlur={
-          format
-            ? () => setFormData((prev) => ({ ...prev, [id]: formatName(prev[id]) }))
-            : undefined
-        }
-        className="w-full min-w-0 flex-1 md:max-w-[320px] border border-gray-300 rounded-md px-2 py-1 md:px-3 md:py-2 shadow-sm focus:ring-1 focus:ring-[#14213d] focus:border-transparent transition duration-200"
-      />
-    </div>
-  ))}
+              <form onSubmit={handleFormSubmit}>
+                {[
+                  { id: 'fullname', label: 'Full Name', type: 'text' },
+                  { id: 'email', label: 'Email', type: 'email' },
+                  { id: 'subcounty', label: 'Sub County', type: 'text' },
+                  { id: 'ward', label: 'Ward', type: 'text' },
+                  { id: 'village', label: 'Village Unit', type: 'text' },
+                  { id: 'birth', label: 'Date of Birth', type: 'date' },
+                  { id: 'gender', label: 'Sex', type: 'text' },
+                  { id: 'institution', label: 'Name of Institution', type: 'text' },
+                  { id: 'year', label: 'Year', type: 'text' },
+                  { id: 'admission', label: 'Admission', type: 'text' },
+                ].map(({ id, label, type }) => (
+                  <div key={id} className="mb-3 flex items-center  text-[#14213d]">
+                    <label
+                      htmlFor={id}
+                      className="block font-bold  w-[110px]" // Fixed width
+                    >
+                      {label}:
+                    </label>
+                    <input
+                      type={type}
+                      id={id}
+                      name={id}
+                      value={formData[id] || ''}
+                      onChange={handleInputChange}
+                      className="w-full min-w-0 flex-1 md:max-w-[320px] border border-gray-300 rounded-md px-2 py-1 md:px-3 md:py-2 shadow-sm focus:ring-1 focus:ring-[#14213d] focus:border-transparent transition duration-200"
+                    />
+                  </div>
+                ))}
 
                 <div className="flex justify-end items-center mt-6">
                   <button
