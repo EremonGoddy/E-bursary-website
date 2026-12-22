@@ -21,20 +21,34 @@ const app = express();
 
 
 const allowedOrigins = [
-  'https://e-bursary-website.vercel.app'
+  'https://e-bursary-website.vercel.app',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  ...(process.env.ALLOWED_ORIGINS
+    ? process.env.ALLOWED_ORIGINS.split(',').map((origin) => origin.trim())
+    : []),
 ];
 
 app.use(cors({
-  origin: allowedOrigins,
+  origin(origin, callback) {
+    // allow tools with no origin (Postman, curl, server-to-server)
+    if (!origin) return callback(null, true);
+
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: [
     'Content-Type',
     'Authorization',
     'Cache-Control',
     'Pragma',
-    'Expires'
+    'Expires',
   ],
-  exposedHeaders: ['Content-Disposition']
+  exposedHeaders: ['Content-Disposition'],
 }));
 
 /* -------------------------- Middleware -------------------------- */

@@ -519,7 +519,7 @@ ${sidebarActive ? 'ml-[0px] md:ml-[210px]' : 'ml-0 md:ml-[50px]'}
                 <div className="w-full max-w-[500px] p-6 backdrop-blur-xl bg-white/80 border border-gray-300 shadow-xl rounded-2xl transition-all duration-300 transform hover:scale-[1.01]">
                   <div className="text-center space-y-2">
                     <h2 className="text-lg md:text-xl font-bold text-[#14213d]">
-                      {userName}, your Dashboard is currently empty
+                      {formatName(userName)}, your Dashboard is currently empty
                     </h2>
                     <p className="text-[#14213d]">
                       Please click on the{' '}
