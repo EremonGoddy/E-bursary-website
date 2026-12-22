@@ -23,6 +23,27 @@ accountname: '',
 accountnumber: '',
 branch: '',
 });
+
+const handlePayableWordsChange = (e) => {
+  const value = e.target.value.replace(/[^A-Za-z\s]/g, '');
+  setFormData((prev) => ({ ...prev, payablewords: value }));
+};
+
+const handleOutstandingWordsChange = (e) => {
+  const value = e.target.value.replace(/[^A-Za-z\s]/g, '');
+  setFormData((prev) => ({ ...prev, outstandingwords: value }));
+};
+
+const handleAccountNameChange = (e) => {
+  const value = e.target.value.replace(/[0-9]/g, '');
+  setFormData((prev) => ({ ...prev, accountname: value }));
+};
+
+const handleBranchChange = (e) => {
+  const value = e.target.value.replace(/[0-9]/g, '');
+  setFormData((prev) => ({ ...prev, branch: value }));
+};
+
 const [loading, setLoading] = useState(true);
 
 const navigate = useNavigate();
@@ -37,6 +58,11 @@ setFormData({
 const toggleSidebar = () => {
 setSidebarActive(!sidebarActive);
 };
+
+const formatName = (name) =>
+(name || '')
+.toLowerCase()
+.replace(/(^|[\s'-])([a-z])/g, (_, separator, letter) => separator + letter.toUpperCase());
 
 const handleSubmit = (e) => {
   e.preventDefault();
@@ -185,14 +211,14 @@ if (loading) return null; // Prevent flash before redirect or loading complete
 return (
 <div className="w-full min-h-screen relative bg-gradient-to-br from-blue-50 via-white to-purple-50 p-4">
 {/* Top Bar */}
-<div className="bg-white fixed top-0 left-0 w-full shadow-lg p-2 md:p-3 z-50 md:pl-20 md:pr-20">
+<div className="bg-white fixed top-0 left-0 w-full border-b-2 border-gray-200 p-3 md:p-2.5 z-50 md:pl-20 md:pr-20">
 <div className="flex justify-between items-center">
          
  
 <h1 className="text-2xl sm:text-3xl md:text-3xl font-bold text-[#14213d]">EBursary</h1>
 <div className="flex items-center space-x-1">
 <h2 className="mr-1 md:mr-5 text-sm md:text-lg font-bold text-[#14213d]">
-Welcome: {userName}
+ Welcome: {formatName(userName)}
 </h2>
 <div className="flex items-center space-x-2">
 <img
@@ -404,14 +430,14 @@ ${sidebarActive ? 'ml-[0px] md:ml-[200px]' : 'ml-0 md:ml-[50px]'}
 <div>
 <label htmlFor="payablewords" className="block font-medium mb-2 text-[#14213d]">Total amounts payable in words</label>
 <input
-type="text"
-id="payablewords"
-name="payablewords"
-value={formData.payablewords}
-onChange={handleChange}
-className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]"
-placeholder="Enter amount payable"
-required
+  type="text"
+  id="payablewords"
+  name="payablewords"
+  value={formData.payablewords || ''}
+  onChange={handlePayableWordsChange}
+  className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]"
+  placeholder="Enter amount payable in words"
+  required
 />
 </div>
 <div>
@@ -430,14 +456,14 @@ required
 <div>
 <label htmlFor="outstandingwords" className="block font-medium mb-2 text-[#14213d]">Outstanding balance in words</label>
 <input
-type="text"
-id="outstandingwords"
-name="outstandingwords"
-value={formData.outstandingwords}
-onChange={handleChange}
-className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]"
-placeholder="Enter outstanding balance"
-required
+  type="text"
+  id="outstandingwords"
+  name="outstandingwords"
+  value={formData.outstandingwords || ''}
+  onChange={handleOutstandingWordsChange}
+  className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]"
+  placeholder="Enter outstanding balance"
+  required
 />
 </div>
 <div>
@@ -456,14 +482,14 @@ required
 <div>
 <label htmlFor="accountname" className="block font-medium mb-2 text-[#14213d]">School account name</label>
 <input
-type="text"
-id="accountname"
-name="accountname"
-value={formData.accountname}
-onChange={handleChange}
-className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]"
-placeholder="Enter school account name"
-required
+  type="text"
+  id="accountname"
+  name="accountname"
+  value={formData.accountname || ''}
+  onChange={handleAccountNameChange}
+  className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]"
+  placeholder="Enter school account name"
+  required
 />
 </div>
 <div>
@@ -486,7 +512,7 @@ type="text"
 id="branch"
 name="branch"
 value={formData.branch}
-onChange={handleChange}
+onChange={handleBranchChange}
 className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]"
 placeholder="Enter the branch"
 required

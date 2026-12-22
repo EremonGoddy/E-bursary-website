@@ -3,13 +3,13 @@ import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faHouse,
-  faFileAlt,
-  faDownload,
-  faComments,
-  faCog,
-  faSignOutAlt,
-  faCheckCircle,
+faHouse,
+faFileAlt,
+faDownload,
+faComments,
+faCog,
+faSignOutAlt,
+faCheckCircle,
   faHourglassHalf,
   faTimesCircle,
   faEye,
