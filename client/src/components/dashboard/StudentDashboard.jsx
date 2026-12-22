@@ -95,8 +95,9 @@ const StudentDashboard = () => {
       },
     })
       .then((response) => {
-        setStudentDetails(response.data);
-        setFormData(response.data);
+      const student = formatStudent(response.data);
+setStudentDetails(student);
+setFormData(student);
         setLoading(false);
       })
       .catch((error) => {
@@ -165,9 +166,16 @@ const StudentDashboard = () => {
   }
 
   const payload = {
-    ...formData,
-    fullname: formatName(formData.fullname),
-  };
+  ...formData,
+  fullname: formatName(formData.fullname),
+  subcounty: formatName(formData.subcounty),
+  ward: formatName(formData.ward),
+  village: formatName(formData.village),
+  gender: formatName(formData.gender),
+  institution: formatName(formData.institution),
+  year: formatName(formData.year),
+  admission: formatName(formData.admission),
+};
 
   setEditFormVisible(false);
   setLoading(true);
