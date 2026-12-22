@@ -33,6 +33,11 @@ const StudentDashboard = () => {
   const [documentUploaded, setDocumentUploaded] = useState(false);
   const navigate = useNavigate();
 
+  const formatName = (name) =>
+  (name || '')
+    .toLowerCase()
+    .replace(/(^|[\s'-])([a-z])/g, (_, separator, letter) => separator + letter.toUpperCase());
+
   // Utility for notification status icon
   const getStatusIcon = (status) => {
     switch (status?.toLowerCase()) {
@@ -240,7 +245,7 @@ const StudentDashboard = () => {
           </h1>
           <div className="flex items-center space-x-1">
             <h2 className="text-[1rem] md:text-lg mr-3 md:mr-5 font-bold text-[#14213d]">
-              Welcome: {userName}
+               Welcome: {formatName(userName)}
             </h2>
             <div className="flex items-center space-x-2">
               <img
