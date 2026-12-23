@@ -28,6 +28,63 @@ monthly_income: ''
 });
 const [loading, setLoading] = useState(true);
 
+const formatName = (name) =>
+(name || '')
+.toLowerCase()
+.replace(/(^|[\s'-])([a-z])/g, (_, separator, letter) => separator + letter.toUpperCase());
+
+const handleParentNameChange = (e) => {
+  const value = e.target.value.replace(/[^A-Za-z\s]/g, '');
+  setFormData((prev) => ({ ...prev, parentname: value }));
+};
+
+const handleRelationshipChange = (e) => {
+  const value = e.target.value.replace(/[^A-Za-z\s]/g, '');
+  setFormData((prev) => ({ ...prev, relationship: value }));
+};
+
+const handleOccupationChange = (e) => {
+  const value = e.target.value.replace(/[^A-Za-z\s]/g, '');
+  setFormData((prev) => ({ ...prev, occupation: value }));
+};
+
+const handleContactChange = (e) => {
+  const contact = e.target.value.replace(/\D/g, '').slice(0, 10);
+  setFormData((prev) => ({ ...prev, contact }));
+};
+
+const handleChildrenChange = (e) => {
+  const value = e.target.value.replace(/\D/g, '');
+
+  if (value === '' || (Number(value) >= 1 && Number(value) <= 100)) {
+    setFormData((prev) => ({ ...prev, guardian_children: value }));
+  }
+};
+
+const handleWorkingSiblingsChange = (e) => {
+  const value = e.target.value.replace(/\D/g, '');
+
+  if (value === '' || (Number(value) >= 1 && Number(value) <= 100)) {
+    setFormData((prev) => ({ ...prev, working_siblings: value }));
+  }
+};
+
+const handleStudyingSiblingsChange = (e) => {
+  const value = e.target.value.replace(/\D/g, '');
+
+  if (value === '' || (Number(value) >= 1 && Number(value) <= 100)) {
+    setFormData((prev) => ({ ...prev, studying_siblings: value }));
+  }
+};
+
+const handleMonthlyIncomeChange = (e) => {
+  const value = e.target.value.replace(/\D/g, '');
+
+  if (value === '' || (Number(value) >= 1 && Number(value) <= 2000000)) {
+    setFormData((prev) => ({ ...prev, monthly_income: value }));
+  }
+};
+
 const navigate = useNavigate();
 
 const handleChange = (e) => {
@@ -179,14 +236,14 @@ if (loading) return null; // Prevent flash before redirect or loading complete
 return (
 <div className="w-full min-h-screen relative bg-gradient-to-br from-blue-50 via-white to-purple-50 p-4">
 {/* Top Bar */}
-<div className="bg-white fixed top-0 left-0 w-full shadow-lg p-2 md:p-3 z-50 md:pl-20 md:pr-20">
+ <div className="bg-white fixed top-0 left-0 w-full border-b-2 border-gray-200 p-3 md:p-2.5 z-50 md:pl-20 md:pr-20">
 <div className="flex justify-between items-center">
              
      
 <h1 className="text-2xl sm:text-3xl md:text-3xl font-bold text-[#14213d]">EBursary</h1>
 <div className="flex items-center space-x-1">
 <h2 className="mr-1 md:mr-5 text-sm md:text-lg font-bold text-[#14213d]">
-Welcome: {userName}
+ Welcome: {formatName(userName)}
 </h2>
 <div className="flex items-center space-x-2">
 <img
@@ -429,35 +486,55 @@ No
 </div>
 <div className='text-[#14213d]'>
 <label htmlFor="parentname" className="block font-medium mb-2">Parent/Guardian Name</label>
-<input type="text" id="parentname" name="parentname" value={formData.parentname} onChange={handleChange} className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]" placeholder="Enter parent/guardian name" />
+<input type="text" id="parentname" name="parentname" value={formData.parentname} onChange={handleParentNameChange} className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]" placeholder="Enter parent/guardian name" />
 </div>
 <div className='text-[#14213d]'>
 <label htmlFor="relationship" className="block font-medium mb-2">Relationship</label>
-<input type="text" id="relationship" name="relationship" value={formData.relationship} onChange={handleChange} className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]" placeholder="Enter relationship" />
+<input type="text" id="relationship" name="relationship" value={formData.relationship} onChange={handleRelationshipChange} className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]" placeholder="Enter relationship" />
 </div>
 <div className='text-[#14213d]'>
 <label htmlFor="contact" className="block font-medium mb-2">Contact Information</label>
-<input type="text" id="contact" name="contact" value={formData.contact} onChange={handleChange} className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]" placeholder="Enter contact information" />
+<input
+  type="text"
+  id="contact"
+  name="contact"
+  value={formData.contact}
+  onChange={handleContactChange}
+  maxLength={10}
+  inputMode="numeric"
+  className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]"
+  placeholder="Enter contact information"
+/>
 </div>
 <div className='text-[#14213d]'>
 <label htmlFor="occupation" className="block font-medium mb-2">Occupation</label>
-<input type="text" id="occupation" name="occupation" value={formData.occupation} onChange={handleChange} className="form-input w-full border border-gray-300 rounded px-3 py-2  focus-within:ring-[#14213d]" placeholder="Enter occupation" />
+<input type="text" id="occupation" name="occupation" value={formData.occupation} onChange={handleOccupationChange} className="form-input w-full border border-gray-300 rounded px-3 py-2  focus-within:ring-[#14213d]" placeholder="Enter occupation" />
 </div>
 <div className='text-[#14213d]'>
 <label htmlFor="guardian" className="block font-medium mb-2">How many children does the guardian have?</label>
-<input type="text" id="guardian" name="guardian_children" value={formData.guardian_children} onChange={handleChange} className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]" placeholder="Enter number of children" />
+<input
+  type="text"
+  id="guardian"
+  name="guardian_children"
+  value={formData.guardian_children}
+  onChange={handleChildrenChange}
+  inputMode="numeric"
+  maxLength={3}
+  className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]"
+  placeholder="Enter number of children"
+/>
 </div>
 <div className='text-[#14213d]'>
 <label htmlFor="working" className="block font-medium mb-2">How many siblings are working?</label>
-<input type="text" id="working" name="working_siblings" value={formData.working_siblings} onChange={handleChange} className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]" placeholder="Enter number" />
+<input type="text" id="working" name="working_siblings" value={formData.working_siblings} onChange={handleWorkingSiblingsChange} className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]" placeholder="Enter number" />
 </div>
 <div className='text-[#14213d]'>
 <label htmlFor="siblings" className="block font-medium mb-2">How many siblings are studying?</label>
-<input type="text" id="siblings" name="studying_siblings" value={formData.studying_siblings} onChange={handleChange} className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]" placeholder="Enter number" />
+<input type="text" id="siblings" name="studying_siblings" value={formData.studying_siblings} onChange={handleStudyingSiblingsChange} className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d]" placeholder="Enter number" />
 </div>
 <div className='text-[#14213d]'>
 <label htmlFor="income" className="block font-medium mb-2">Monthly Income</label>
-<input type="text" id="income" name="monthly_income" value={formData.monthly_income} onChange={handleChange} className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d] " placeholder="Enter income" />
+<input type="text" id="income" name="monthly_income" value={formData.monthly_income} onChange={handleMonthlyIncomeChange} className="form-input w-full border border-gray-300 rounded px-3 py-2 focus-within:ring-[#14213d] " placeholder="Enter income" />
 </div>
 </form>
 <div className="flex justify-end mt-8">
