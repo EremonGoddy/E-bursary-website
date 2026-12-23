@@ -10,79 +10,79 @@ faComments,
 faCog,
 faSignOutAlt,
 faCheckCircle,
-  faHourglassHalf,
-  faTimesCircle,
-  faEye,
-  faUser,
-  faBars,
-  faEdit,
-  faBell,
-  faTimes,
-  faMoneyBillWave,
+faHourglassHalf,
+faTimesCircle,
+faEye,
+faUser,
+faBars,
+faEdit,
+faBell,
+faTimes,
+faMoneyBillWave,
 } from '@fortawesome/free-solid-svg-icons';
 import './Dashboard.css';
 
 const StudentDashboard = () => {
-  const [sidebarActive, setSidebarActive] = useState(false);
-  const [studentDetails, setStudentDetails] = useState({});
-  const [isEditFormVisible, setEditFormVisible] = useState(false);
-  const [formData, setFormData] = useState({});
-  const [userName, setUserName] = useState('');
-  const [hasNewMessage, setHasNewMessage] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [documentUploaded, setDocumentUploaded] = useState(false);
-  const navigate = useNavigate();
+const [sidebarActive, setSidebarActive] = useState(false);
+const [studentDetails, setStudentDetails] = useState({});
+const [isEditFormVisible, setEditFormVisible] = useState(false);
+const [formData, setFormData] = useState({});
+const [userName, setUserName] = useState('');
+const [hasNewMessage, setHasNewMessage] = useState(false);
+const [loading, setLoading] = useState(true);
+const [documentUploaded, setDocumentUploaded] = useState(false);
+const navigate = useNavigate();
 
-  const formatName = (name) =>
-  (name || '')
-    .toLowerCase()
-    .replace(/(^|[\s'-])([a-z])/g, (_, separator, letter) => separator + letter.toUpperCase());
+const formatName = (name) =>
+(name || '')
+.toLowerCase()
+.replace(/(^|[\s'-])([a-z])/g, (_, separator, letter) => separator + letter.toUpperCase());
 
-  // Utility for notification status icon
-  const getStatusIcon = (status) => {
-    switch (status?.toLowerCase()) {
-      case 'approved':
-        return { icon: faCheckCircle, color: 'text-green-500' };
-      case 'pending':
-        return { icon: faHourglassHalf, color: 'text-yellow-500' };
-      case 'rejected':
-        return { icon: faTimesCircle, color: 'text-red-500' };
-      case 'under review':
-        return { icon: faEye, color: 'text-blue-500' };
-      default:
-        return { icon: faFileAlt, color: 'text-gray-400' };
-    }
-  };
+// Utility for notification status icon
+const getStatusIcon = (status) => {
+switch (status?.toLowerCase()) {
+case 'approved':
+return { icon: faCheckCircle, color: 'text-green-500' };
+case 'pending':
+return { icon: faHourglassHalf, color: 'text-yellow-500' };
+case 'rejected':
+return { icon: faTimesCircle, color: 'text-red-500' };
+case 'under review':
+return { icon: faEye, color: 'text-blue-500' };
+default:
+return { icon: faFileAlt, color: 'text-gray-400' };
+}
+};
 
-  // Apply navigation logic
-  const handleApplyClick = async (e) => {
-    e.preventDefault();
-    const userId = sessionStorage.getItem('userId');
-    if (!userId) {
-      navigate('/personaldetails');
-      return;
-    }
-    try {
-      const res = await axios.get(`https://e-bursary-backend.onrender.com/api/personal-details/user/${userId}`);
-      if (res.data && res.data.user_id) {
-        navigate('/Amountdetails');
-      } else {
-        navigate('/personaldetails');
-      }
-    } catch {
-      navigate('/personaldetails');
-    }
-  };
+// Apply navigation logic
+const handleApplyClick = async (e) => {
+e.preventDefault();
+const userId = sessionStorage.getItem('userId');
+if (!userId) {
+navigate('/personaldetails');
+return;
+}
+try {
+const res = await axios.get(`https://e-bursary-backend.onrender.com/api/personal-details/user/${userId}`);
+if (res.data && res.data.user_id) {
+navigate('/Amountdetails');
+} else {
+navigate('/personaldetails');
+}
+} catch {
+navigate('/personaldetails');
+}
+};
 
-  // Sync message read state on mount, and reflect sidebar state
-  useEffect(() => {
-    const token = sessionStorage.getItem('authToken');
-    const userId = sessionStorage.getItem('userId');
-    if (!token) {
-      navigate('/signin');
-      return;
-    }
-    setUserName(sessionStorage.getItem('userName'));
+// Sync message read state on mount, and reflect sidebar state
+useEffect(() => {
+const token = sessionStorage.getItem('authToken');
+const userId = sessionStorage.getItem('userId');
+if (!token) {
+navigate('/signin');
+return;
+}
+setUserName(sessionStorage.getItem('userName'));
     setLoading(true);
 
     // Fetch student profile
